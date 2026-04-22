@@ -1,0 +1,23 @@
+services:
+  rpa-worker:
+    build:
+      context: ./RpaWorker
+      dockerfile: Dockerfile
+    volumes:
+      - db-data:/app/data
+    restart: unless-stopped
+    depends_on:
+      - web-api
+
+  web-api:
+    build:
+      context: ./WebApi
+      dockerfile: Dockerfile
+    ports:
+      - "8080:8080"
+    volumes:
+      - db-data:/app/data
+    restart: unless-stopped
+
+volumes:
+  db-data:

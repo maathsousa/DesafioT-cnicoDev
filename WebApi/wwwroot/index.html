@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Cotações RPA</title>
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0}
+    :root{
+      --bg:#f8f8f6;--bg2:#ffffff;--bg3:#f1efe8;
+      --text:#1a1a18;--text2:#5f5e5a;--text3:#888780;
+      --border:#e0ddd4;--card-bg:#ffffff;
+      --green:#27500a;--green-bg:#eaf3de;--green-border:#97c459;
+      --red:#791f1f;--red-bg:#fcebeb;--red-border:#f09595;
+      --blue-bg:#e6f1fb;--blue-text:#0c447c;--blue-border:#85b7eb;
+      --amber-bg:#faeeda;--amber-text:#633806;--amber-border:#ef9f27;
+      --teal-bg:#e1f5ee;--teal-text:#085041;--teal-border:#5dcaa5;
+    }
+    [data-theme="dark"]{
+      --bg:#1a1a18;--bg2:#222220;--bg3:#2c2c2a;
+      --text:#e8e6e0;--text2:#b4b2a9;--text3:#888780;
+      --border:#3a3a38;--card-bg:#222220;
+      --green:#9fe1cb;--green-bg:#04342c;--green-border:#0f6e56;
+      --red:#f7c1c1;--red-bg:#501313;--red-border:#a32d2d;
+      --blue-bg:#042c53;--blue-text:#b5d4f4;--blue-border:#185fa5;
+      --amber-bg:#412402;--amber-text:#fac775;--amber-border:#854f0b;
+      --teal-bg:#04342c;--teal-text:#9fe1cb;--teal-border:#0f6e56;
+    }
+    body{background:var(--bg);color:var(--text);font-family:system-ui,sans-serif;min-height:100vh;transition:background .2s,color .2s}
+    .shell{max-width:900px;margin:0 auto;padding:24px 20px}
+    header{display:flex;align-items:center;justify-content:space-between;margin-bottom:28px}
+    .logo{display:flex;align-items:center;gap:10px}
+    .logo-icon{width:32px;height:32px;border-radius:8px;background:var(--blue-bg);border:1px solid var(--blue-border);display:flex;align-items:center;justify-content:center}
+    .logo-icon svg{width:16px;height:16px;stroke:var(--blue-text);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+    .logo-text{font-size:16px;font-weight:500;color:var(--text)}
+    .logo-sub{font-size:12px;color:var(--text3);margin-top:1px}
+    .header-right{display:flex;align-items:center;gap:10px}
+    .btn-refresh{display:flex;align-items:center;gap:6px;padding:6px 12px;border-radius:8px;border:0.5px solid var(--border);background:var(--card-bg);color:var(--text2);font-size:13px;cursor:pointer;transition:background .15s}
+    .btn-refresh:hover{background:var(--bg3)}
+    .btn-refresh svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .3s}
+    .btn-refresh.spinning svg{animation:spin .6s linear infinite}
+    @keyframes spin{to{transform:rotate(360deg)}}
+    .toggle-theme{display:flex;align-items:center;gap:6px;padding:6px 12px;border-radius:8px;border:0.5px solid var(--border);background:var(--card-bg);color:var(--text2);font-size:13px;cursor:pointer;transition:background .15s}
+    .toggle-theme:hover{background:var(--bg3)}
+    .toggle-theme svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+    .status-bar{display:flex;align-items:center;gap:8px;margin-bottom:20px;font-size:12px;color:var(--text3)}
+    .status-dot{width:7px;height:7px;border-radius:50%;background:#639922}
+    .status-dot.loading{background:var(--amber-border);animation:pulse 1s ease-in-out infinite}
+    .status-dot.error{background:#e24b4a}
+    @keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+    .cards-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-bottom:28px}
+    .coin-card{background:var(--card-bg);border:0.5px solid var(--border);border-radius:12px;padding:16px 18px;transition:border-color .15s}
+    .coin-card:hover{border-color:var(--text3)}
+    .coin-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+    .coin-badge{font-size:11px;font-weight:500;padding:3px 8px;border-radius:6px;letter-spacing:.3px}
+    .coin-badge.usd{background:var(--blue-bg);color:var(--blue-text);border:0.5px solid var(--blue-border)}
+    .coin-badge.eur{background:var(--amber-bg);color:var(--amber-text);border:0.5px solid var(--amber-border)}
+    .coin-badge.btc{background:var(--teal-bg);color:var(--teal-text);border:0.5px solid var(--teal-border)}
+    .var-badge{font-size:11px;font-weight:500;padding:3px 8px;border-radius:6px}
+    .var-up{background:var(--green-bg);color:var(--green);border:0.5px solid var(--green-border)}
+    .var-down{background:var(--red-bg);color:var(--red);border:0.5px solid var(--red-border)}
+    .coin-name{font-size:12px;color:var(--text3);margin-bottom:4px}
+    .coin-value{font-size:26px;font-weight:500;color:var(--text);letter-spacing:-.5px}
+    .coin-value span{font-size:14px;font-weight:400;color:var(--text3)}
+    .coin-updated{font-size:11px;color:var(--text3);margin-top:8px}
+    .skeleton{background:var(--bg3);border-radius:6px;animation:shimmer 1.2s ease-in-out infinite}
+    @keyframes shimmer{0%,100%{opacity:.6}50%{opacity:1}}
+    .section-title{font-size:13px;font-weight:500;color:var(--text2);margin-bottom:12px;display:flex;align-items:center;justify-content:space-between}
+    .table-wrap{background:var(--card-bg);border:0.5px solid var(--border);border-radius:12px;overflow:hidden}
+    table{width:100%;border-collapse:collapse;font-size:13px}
+    thead tr{background:var(--bg3)}
+    th{padding:10px 16px;text-align:left;font-size:11px;font-weight:500;color:var(--text3);letter-spacing:.5px;text-transform:uppercase;border-bottom:0.5px solid var(--border)}
+    td{padding:10px 16px;color:var(--text2);border-bottom:0.5px solid var(--border)}
+    tr:last-child td{border-bottom:none}
+    tr:hover td{background:var(--bg3)}
+    .td-moeda{color:var(--text);font-weight:500}
+    .td-valor{color:var(--text);font-weight:500;font-variant-numeric:tabular-nums}
+    .pagination{display:flex;align-items:center;justify-content:space-between;padding:10px 16px;border-top:0.5px solid var(--border);font-size:12px;color:var(--text3)}
+    .page-btns{display:flex;gap:4px}
+    .page-btn{padding:4px 10px;border-radius:6px;border:0.5px solid var(--border);background:var(--card-bg);color:var(--text2);font-size:12px;cursor:pointer}
+    .page-btn:hover:not(:disabled){background:var(--bg3)}
+    .page-btn:disabled{opacity:.4;cursor:default}
+    .empty{padding:32px;text-align:center;color:var(--text3);font-size:13px}
+    .error-msg{padding:16px;text-align:center;color:var(--red);font-size:13px;background:var(--red-bg);border-radius:8px;margin-bottom:20px}
+  </style>
+</head>
+<body data-theme="light">
+<div class="shell">
+  <header>
+    <div class="logo">
+      <div class="logo-icon">
+        <svg viewBox="0 0 24 24"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>
+      </div>
+      <div>
+        <div class="logo-text">Cotações RPA</div>
+        <div class="logo-sub">Dados coletados automaticamente</div>
+      </div>
+    </div>
+    <div class="header-right">
+      <button class="btn-refresh" id="btn-refresh" onclick="loadAll()">
+        <svg viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+        Atualizar
+      </button>
+      <button class="toggle-theme" onclick="toggleTheme()">
+        <svg id="theme-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+        <span id="theme-label">Dark</span>
+      </button>
+    </div>
+  </header>
+
+  <div class="status-bar">
+    <div class="status-dot" id="status-dot"></div>
+    <span id="status-text">Conectando...</span>
+  </div>
+
+  <div id="error-area"></div>
+
+  <div class="cards-grid" id="cards-grid">
+    <div class="coin-card"><div class="skeleton" style="height:80px;border-radius:8px"></div></div>
+    <div class="coin-card"><div class="skeleton" style="height:80px;border-radius:8px"></div></div>
+    <div class="coin-card"><div class="skeleton" style="height:80px;border-radius:8px"></div></div>
+  </div>
+
+  <div class="section-title">
+    <span>Histórico de coletas</span>
+    <span id="total-label" style="font-weight:400;color:var(--text3)"></span>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr>
+        <th>Moeda</th><th>Valor (R$)</th><th>Variação</th><th>Coletado em</th>
+      </tr></thead>
+      <tbody id="table-body"><tr><td colspan="4" class="empty">Carregando...</td></tr></tbody>
+    </table>
+    <div class="pagination">
+      <span id="page-info">—</span>
+      <div class="page-btns">
+        <button class="page-btn" id="btn-prev" onclick="changePage(-1)" disabled>← Anterior</button>
+        <button class="page-btn" id="btn-next" onclick="changePage(1)" disabled>Próxima →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const API = '';
+  let page = 1;
+  const size = 10;
+  let isDark = false;
+
+  function toggleTheme(){
+    isDark = !isDark;
+    document.body.dataset.theme = isDark ? 'dark' : 'light';
+    document.getElementById('theme-label').textContent = isDark ? 'Light' : 'Dark';
+    const icon = document.getElementById('theme-icon');
+    icon.innerHTML = isDark
+      ? '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>'
+      : '<circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>';
+  }
+
+  function setStatus(type, msg){
+    const dot = document.getElementById('status-dot');
+    dot.className = 'status-dot' + (type==='loading' ? ' loading' : type==='error' ? ' error' : '');
+    document.getElementById('status-text').textContent = msg;
+  }
+
+  function formatDate(str){
+    return new Date(str).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
+  }
+
+  function varBadge(v){
+    const n = parseFloat(v);
+    const cls = n >= 0 ? 'var-badge var-up' : 'var-badge var-down';
+    return `<span class="${cls}">${n >= 0 ? '+' : ''}${n.toFixed(2)}%</span>`;
+  }
+
+  function coinClass(m){
+    m = m.toLowerCase();
+    if(m.includes('dólar')||m.includes('usd')) return 'usd';
+    if(m.includes('euro')||m.includes('eur')) return 'eur';
+    return 'btc';
+  }
+
+  function coinSymbol(m){
+    m = m.toLowerCase();
+    if(m.includes('dólar')||m.includes('usd')) return 'USD';
+    if(m.includes('euro')||m.includes('eur')) return 'EUR';
+    if(m.includes('bitcoin')||m.includes('btc')) return 'BTC';
+    return m.substring(0,3).toUpperCase();
+  }
+
+  function renderCards(data){
+    const grid = document.getElementById('cards-grid');
+    if(!data.length){
+      grid.innerHTML='<p style="color:var(--text3);font-size:13px">Nenhuma cotação ainda. Aguarde o próximo ciclo (5 min).</p>';
+      return;
+    }
+    grid.innerHTML = data.map(c=>`
+      <div class="coin-card">
+        <div class="coin-header">
+          <span class="coin-badge ${coinClass(c.moeda)}">${coinSymbol(c.moeda)}</span>
+          ${varBadge(c.variacao)}
+        </div>
+        <div class="coin-name">${c.moeda.split('/')[0]||c.moeda}</div>
+        <div class="coin-value"><span>R$&nbsp;</span>${parseFloat(c.valor).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})}</div>
+        <div class="coin-updated">Atualizado ${formatDate(c.coletadoEm)}</div>
+      </div>`).join('');
+  }
+
+  function renderTable(itens, total){
+    document.getElementById('total-label').textContent = `${total} registro${total!==1?'s':''}`;
+    const body = document.getElementById('table-body');
+    if(!itens.length){body.innerHTML='<tr><td colspan="4" class="empty">Nenhum registro.</td></tr>';return;}
+    body.innerHTML = itens.map(c=>`
+      <tr>
+        <td class="td-moeda">${c.moeda}</td>
+        <td class="td-valor">R$ ${parseFloat(c.valor).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})}</td>
+        <td>${varBadge(c.variacao)}</td>
+        <td>${formatDate(c.coletadoEm)}</td>
+      </tr>`).join('');
+    const pages = Math.ceil(total/size);
+    document.getElementById('page-info').textContent = `Página ${page} de ${pages||1}`;
+    document.getElementById('btn-prev').disabled = page<=1;
+    document.getElementById('btn-next').disabled = page>=pages;
+  }
+
+  function changePage(dir){page+=dir;loadTable();}
+
+  async function loadCards(){
+    const r = await fetch(`${API}/cotacoes/ultima`);
+    if(!r.ok) throw new Error();
+    renderCards(await r.json());
+  }
+
+  async function loadTable(){
+    const r = await fetch(`${API}/cotacoes?page=${page}&size=${size}`);
+    if(!r.ok) throw new Error();
+    const d = await r.json();
+    renderTable(d.itens||[], d.total||0);
+  }
+
+  async function loadAll(){
+    const btn = document.getElementById('btn-refresh');
+    btn.classList.add('spinning');
+    setStatus('loading','Buscando dados...');
+    document.getElementById('error-area').innerHTML='';
+    try{
+      await Promise.all([loadCards(), loadTable()]);
+      setStatus('ok',`Atualizado às ${new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}`);
+    } catch {
+      setStatus('error','Erro ao conectar na API');
+      document.getElementById('error-area').innerHTML='<div class="error-msg">Não foi possível conectar na API. Verifique se os containers estão rodando.</div>';
+    }
+    btn.classList.remove('spinning');
+  }
+
+  loadAll();
+</script>
+</body>
+</html>
