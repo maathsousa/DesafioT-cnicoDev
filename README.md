@@ -34,28 +34,31 @@ O projeto é composto por dois serviços independentes que se comunicam via banc
 
 ```bash
 # 1. Clone o repositório
-git clone https://github.com/seu-usuario/cotacoes-rpa.git
-cd cotacoes-rpa
+git clone https://github.com/maathsousa/DesafioT-cnicoDev.git
+cd DesafioT-cnicoDev
 
 # 2. Suba os containers
 docker compose up --build
 
-# 3. Acesse a API
-# Swagger UI: http://localhost:8080/swagger
-# Cotação mais recente: http://localhost:8080/cotacoes/ultima
+# 3. Acesse a aplicação
+# Dashboard:   http://localhost:8080
+# Swagger UI:  http://localhost:8080/swagger
+# Última cotação: http://localhost:8080/cotacoes/ultima
 ```
 
 A API estará disponível em `http://localhost:8080`.
 
 ## Endpoints da API
 
-| Método | Rota | Descrição |
-|--------|------|-----------|
-| GET | `/cotacoes` | Lista todas as cotações com paginação (`?page=1&size=20`) |
-| GET | `/cotacoes/ultima` | Última cotação de cada moeda coletada |
-| GET | `/cotacoes/{moeda}` | Histórico das últimas 50 cotações de uma moeda |
+| Método | Rota                | Descrição                                                 |
+| ------ | ------------------- | --------------------------------------------------------- |
+| GET    | `/`                 | Dashboard visual com cards e histórico de coletas         |
+| GET    | `/cotacoes`         | Lista todas as cotações com paginação (`?page=1&size=20`) |
+| GET    | `/cotacoes/ultima`  | Última cotação de cada moeda coletada                     |
+| GET    | `/cotacoes/{moeda}` | Histórico das últimas 50 cotações de uma moeda            |
 
 **Exemplo de resposta** (`GET /cotacoes/ultima`):
+
 ```json
 [
   {
@@ -83,6 +86,7 @@ Para uma API com poucos endpoints como essa, a Minimal API do .NET 8 é mais dir
 O `CotacaoService` captura `HttpRequestException` separadamente de erros gerais, logando o problema sem derrubar o serviço. O worker simplesmente aguarda o próximo ciclo de 5 minutos e tenta novamente — comportamento adequado para falhas de rede transitórias.
 
 **Separação de responsabilidades:**
+
 - `CotacaoService`: responsável apenas por buscar e mapear os dados externos.
 - `RpaWorkerService`: responsável pelo ciclo de execução e persistência.
 - `AppDbContext`: camada de acesso ao banco de dados.
